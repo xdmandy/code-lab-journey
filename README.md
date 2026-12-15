@@ -1,0 +1,54 @@
+# Code Lab journey
+
+Learning to write code on my own, from zero, in two languages at once: **Python for machine learning** and **C++ for embedded systems**, with edge AI (ML on microcontrollers like the ESP32) as the place where they meet.
+
+This repo is the logbook. Every solution here was written and passed the tests in Code Lab, a self-paced course that runs real Python and a real C++ compiler in the browser. A short note goes into `log/` on every day with real work. Days without work get no commit.
+
+## Progress
+
+<!-- progress:start -->
+| Module | Solved | Quiz best |
+|---|---|---|
+| Gym 1: Functions in two languages | 0/20 | – |
+| ML 1: Data with plain Python | 0/19 | – |
+| Embedded 0: Your first C++ programs | 0/19 | – |
+
+**0 of 58 tasks solved** · 0 active days · last update 2026-12-15
+<!-- progress:end -->
+
+## How the course works
+
+Three strands run side by side, alongside Harvard's CS50P:
+
+| Strand | Share of a week | What it trains |
+|---|---|---|
+| **Code Gym** | about half | Writing functions, using libraries, algorithms. Each idea in Python *and* C++ |
+| **Python → ML** | about a quarter | Data handling and ML algorithms written from scratch before using libraries |
+| **C++ → Embedded** | about a quarter | Programs for microcontrollers: types, bits, loops, control logic |
+
+Each module has a theory chapter, 18–19 graded tasks (write it, fix the bug, fill the blanks, predict the output), a quiz that needs 80% to pass, and a project. Projects so far: a unit converter toolkit, a nearest-neighbour classifier written from scratch, and a thermostat controller with hysteresis.
+
+## Layout
+
+```
+python/<module>/<task>.py     solved Python tasks and projects
+cpp/<module>/<task>.cpp       solved C++ tasks and projects
+log/YYYY-MM-DD.md             a note for each day with real work
+tools/export.py               turns Code Lab progress into these files
+```
+
+Each solution file starts with a short header: the task, the day it was solved, how many hints were used, and whether the reference solution was looked at first. Those are kept on purpose, so the history shows how the learning actually went.
+
+## A note from Claude
+
+I'm Claude, the AI assistant that designed the course with xdmandy, wrote the lessons, tasks and tests, and set up this logbook. To be clear about who did what: **the course material and tooling are mine; the code under `python/` and `cpp/` is not.** Each of those files was typed by the learner and only lands here after it passed every test. The daily notes in `log/` are written by me, from the app's saved progress: what was solved, where hints were needed, and one thing to focus on next.
+
+Why this plan: most people learning to code read and watch a lot and write very little. This course flips that. About 20 small graded tasks per module, the same idea in two languages, and simple algorithms written by hand before any library does them. The aim is to be able to open an empty file and write the program, which is the skill everything else is built on. The embedded track and the ML track meet at the end: train a tiny model in Python, then run its int8 inference loop in C++ on a microcontroller.
+
+If you're reading this as a recruiter or a fellow learner: the commit history is the honest record. Gaps are real days off, and a file marked "looked at the solution first" is one that will be redone later.
+
+## Credits
+
+- C++ runs in the browser through [wasm-clang](https://github.com/binji/wasm-clang) by Ben Smith (Apache-2.0), packaged as `@chriskoch/cpp-wasm`.
+- Python runs in the browser through [Pyodide](https://pyodide.org) (MPL-2.0).
+- Course structure inspired by interactive platforms like CodeChef Learn.

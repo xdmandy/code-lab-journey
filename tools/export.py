@@ -1,0 +1,107 @@
+"""Turn a Code Lab progress dump into repo files.
+
+Usage:
+  python3 tools/export.py <dump.json> [--content ../Code-Lab/content.js]
+
+<dump.json> is the list of documents from the Code Lab app's database
+(each {"id": ..., "data": {...}}), as returned by db_list.
+
+Writes:
+  python/<module>/<task>.py and cpp/<module>/<task>.cpp for every solved task
+  the progress table inside README.md
+  tools/last_export.json  (what changed, for the daily note)
+Prints a JSON summary: {"changed": [...], "quiz": [...], "active": bool}
+"""
+import json, os, re, sys, datetime
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+args = sys.argv[1:]
+dump_path = args[0]
+content_path = os.path.join(ROOT, "..", "Code-Lab", "content.js")
+if "--content" in args:
+    content_path = args[args.index("--content") + 1]
+
+raw = open(content_path, encoding="utf-8").read()
+LAB = json.loads(raw[raw.index("=") + 1:].strip().rstrip(";"))
+MODS = LAB["modules"]
+FOLDER = {"cg1": "gym-1-functions", "a1": "ml-1-data-with-python", "b0": "embedded-0-first-programs"}
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")[:48]
+
+docs = json.load(open(dump_path, encoding="utf-8"))
+if isinstance(docs, dict) and "docs" in docs:
+    docs = docs["docs"]
+tasks, quiz, days = {}, {}, []
+for d in docs:
+    v = d.get("data", d)
+    did = v.get("id") or d.get("id")
+    if did == "meta":
+        days = v.get("days", [])
+    elif did and did.startswith("quiz-"):
+        quiz[did[5:]] = v
+    elif did:
+        tasks[did] = v
+
+changed, rows = [], []
+for m in MODS:
+    folder = FOLDER.get(m["id"], m["id"])
+    items = m["tasks"] + [m["project"]]
+    solved = 0
+    for t in items:
+        r = tasks.get(t["id"], {})
+        if r.get("s") != "done":
+            continue
+        solved += 1
+        if t.get("kind") == "predict" or not r.get("code"):
+            continue
+        ext = "py" if t["lang"] == "py" else "cpp"
+        lang_dir = "python" if ext == "py" else "cpp"
+        name = f'{t["id"]}_{slug(t["title"])}.{ext}'
+        path = os.path.join(ROOT, lang_dir, folder, name)
+        c = "#" if ext == "py" else "//"
+        meta = [f'{c} {t["title"]}  ({m["code"]}: {m["title"]})',
+                f'{c} Task {t["id"]} · {"project" if t.get("kind") == "project" else t.get("kind", "write")} · solved {r.get("doneDay", "?")}'
+                + f' · hints used: {r.get("hintsAtDone", r.get("hints", 0))}'
+                + (" · looked at the solution first" if r.get("solFirst") else "")]
+        body = "\n".join(meta) + "\n\n" + r["code"].rstrip() + "\n"
+        old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
+        if old != body:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            open(path, "w", encoding="utf-8").write(body)
+            changed.append({"id": t["id"], "title": t["title"], "module": m["code"], "lang": t["lang"],
+                            "kind": t.get("kind"), "day": r.get("doneDay"), "hints": r.get("hintsAtDone", r.get("hints", 0)),
+                            "attempts": r.get("att", 0), "solution_first": bool(r.get("solFirst")),
+                            "file": os.path.relpath(path, ROOT), "new": old is None})
+    q = quiz.get(m["id"], {})
+    rows.append((m, solved, len(items), q.get("best")))
+
+# predict tasks solved (no code file) still count as work for the note
+predict_new = []
+state_path = os.path.join(ROOT, "tools", "last_export.json")
+prev = json.load(open(state_path)) if os.path.exists(state_path) else {"done": [], "quiz": {}}
+done_now = sorted(i for i, r in tasks.items() if r.get("s") == "done")
+for i in done_now:
+    if i not in prev["done"] and not any(c["id"] == i for c in changed):
+        for m in MODS:
+            for t in m["tasks"]:
+                if t["id"] == i:
+                    predict_new.append({"id": i, "title": t["title"], "module": m["code"], "kind": t.get("kind"), "day": tasks[i].get("doneDay")})
+quiz_new = [{"module": mid, "best": v.get("best"), "last": v.get("last"), "wrong": len(v.get("wrong", []))}
+            for mid, v in quiz.items() if prev["quiz"].get(mid) != v.get("at")]
+
+# README progress table
+total_done = sum(r[1] for r in rows); total = sum(r[2] for r in rows)
+table = ["| Module | Solved | Quiz best |", "|---|---|---|"]
+for m, s, n, qb in rows:
+    table.append(f'| {m["code"]}: {m["title"]} | {s}/{n} | {"–" if qb is None else str(qb) + "%"} |')
+table.append(f"\n**{total_done} of {total} tasks solved** · {len(days)} active days · last update {datetime.date.today().isoformat()}")
+active = bool(changed or predict_new or quiz_new)
+readme_path = os.path.join(ROOT, "README.md")
+if active or "--readme" in args:
+    readme = open(readme_path, encoding="utf-8").read()
+    readme = re.sub(r"(<!-- progress:start -->\n).*?(\n<!-- progress:end -->)", lambda mm: mm.group(1) + "\n".join(table) + mm.group(2), readme, flags=re.S)
+    open(readme_path, "w", encoding="utf-8").write(readme)
+json.dump({"done": done_now, "quiz": {mid: v.get("at") for mid, v in quiz.items()}}, open(state_path, "w"), indent=1)
+print(json.dumps({"active": active, "changed": changed, "predict": predict_new, "quiz": quiz_new,
+                  "totals": {"solved": total_done, "of": total, "active_days": len(days)}}, indent=1))
