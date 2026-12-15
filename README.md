@@ -9,11 +9,11 @@ This repo is the logbook. Every solution here was written and passed the tests i
 <!-- progress:start -->
 | Module | Solved | Quiz best |
 |---|---|---|
-| Gym 1: Functions in two languages | 0/20 | – |
+| Gym 1: Functions in two languages | 2/20 | – |
 | ML 1: Data with plain Python | 0/19 | – |
 | Embedded 0: Your first C++ programs | 0/19 | – |
 
-**0 of 58 tasks solved** · 0 active days · last update 2026-12-15
+**2 of 58 tasks solved** · 1 active days · last update 2026-12-15
 <!-- progress:end -->
 
 ## How the course works
