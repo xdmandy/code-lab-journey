@@ -4,6 +4,13 @@ Learning to write code on my own, from zero, in two languages at once: **Python 
 
 This repo is the logbook. Every solution here was written and passed the tests in Code Lab, a self-paced course that runs real Python and a real C++ compiler in the browser. A short note goes into `log/` on every day with real work. Days without work get no commit.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.png">
+  <img src="docs/dashboard-light.png" alt="Code Lab dashboard: a continue card for the next task, streak, XP and solved counts, a four-week activity grid, and progress through the Code Gym, Python to ML and C++ to Embedded strands">
+</picture>
+
+*The Code Lab dashboard after the first three days: Gym 1 and Embedded 0 done, Gym 2 up next.*
+
 ## Progress
 
 <!-- progress:start -->
@@ -26,7 +33,7 @@ Three strands run side by side, alongside Harvard's CS50P:
 | **Python → ML** | about a quarter | Data handling and ML algorithms written from scratch before using libraries |
 | **C++ → Embedded** | about a quarter | Programs for microcontrollers: types, bits, loops, control logic |
 
-Each module has a theory chapter, 18–19 graded tasks (write it, fix the bug, fill the blanks, predict the output), a quiz that needs 80% to pass, and a project. Projects so far: a unit converter toolkit, a nearest-neighbour classifier written from scratch, and a thermostat controller with hysteresis.
+Each module has a theory chapter, 18–19 graded tasks (write it, fix the bug, fill the blanks, predict the output), a quiz that needs 80% to pass, and a project. Projects so far: a unit converter toolkit, a step tracker analysis (streaks and sliding windows), a nearest-neighbour classifier written from scratch, a thermostat controller with hysteresis, and an 8-LED status register driven by bit operations.
 
 ## Layout
 
@@ -35,6 +42,7 @@ python/<module>/<task>.py     solved Python tasks and projects
 cpp/<module>/<task>.cpp       solved C++ tasks and projects
 log/YYYY-MM-DD.md             a note for each day with real work
 tools/export.py               turns Code Lab progress into these files
+docs/                         screenshots of the Code Lab app
 ```
 
 Each solution file starts with a short header: the task, the day it was solved, how many hints were used, and whether the reference solution was looked at first. Those are kept on purpose, so the history shows how the learning actually went.

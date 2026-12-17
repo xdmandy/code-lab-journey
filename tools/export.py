@@ -24,7 +24,8 @@ if "--content" in args:
 raw = open(content_path, encoding="utf-8").read()
 LAB = json.loads(raw[raw.index("=") + 1:].strip().rstrip(";"))
 MODS = LAB["modules"]
-FOLDER = {"cg1": "gym-1-functions", "a1": "ml-1-data-with-python", "b0": "embedded-0-first-programs"}
+FOLDER = {"cg1": "gym-1-functions", "cg2": "gym-2-loops-and-searching", "a1": "ml-1-data-with-python",
+          "b0": "embedded-0-first-programs", "b1": "embedded-1-arrays-and-bits"}
 
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")[:48]
