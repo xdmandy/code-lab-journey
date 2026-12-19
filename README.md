@@ -20,9 +20,9 @@ This repo is the logbook. Every solution here was written and passed the tests i
 | Gym 2: Loops over data, and searching | 2/20 | – |
 | ML 1: Data with plain Python | 0/19 | – |
 | Embedded 0: Your first C++ programs | 19/19 | 86% |
-| Embedded 1: Functions, arrays and bits | 0/20 | – |
+| Embedded 1: Functions, arrays and bits | 8/20 | – |
 
-**41 of 98 tasks solved** · 3 active days · last update 2026-12-18
+**49 of 98 tasks solved** · 4 active days · last update 2026-12-19
 <!-- progress:end -->
 
 ## How the course works
