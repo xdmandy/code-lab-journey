@@ -42,32 +42,30 @@ Each module has a theory chapter, 10 to 19 graded tasks (write it, fix the bug, 
 
 This is the plan. What is really done is in the progress table above.
 
-```mermaid
-%%{init: {"flowchart": {"rankSpacing": 28, "nodeSpacing": 18, "padding": 10}}}%%
-flowchart LR
-    s1["1<br>Speak<br>code"] --> s2["2<br>Write good<br>code"] --> s3["3<br>Algorithms"] --> s4["4<br>Train<br>models"] --> s5["5<br>Neural<br>networks"]
-    s5 --> rob["Robotics and embedded"]
-    s5 --> edge["Vision and edge AI"]
-    s5 --> dev["AI developer"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/route-dark.svg">
+  <img src="docs/route-light.svg" alt="The route as a metro map: five stages in a row (speak code, write good code, algorithms, train models, neural networks), then a fork into three branches: robotics and embedded, vision and edge AI, AI developer">
+</picture>
 
-Five stages come first, in this order. Each one from stage 2 on also has a bigger project that is built on the laptop, with files, tests and Git.
+*Round stops are modules in the app. Square stops, W1 to W7, are bigger projects built on the laptop, with files, tests and Git.*
+
+Five stages come first, in this order:
 
 | Stage | What it covers | Laptop project |
 |---|---|---|
 | 1 Speak code | Loops, functions, arrays, lists and bits, in Python and C++ | – |
-| 2 Write good code | Text and dictionaries, finding bugs, tests, classes | A cleaner for messy taxi data, as a command line tool |
-| 3 Algorithms | Recursion, stacks, sorting, search from BFS to A\* | A route planner that compares BFS, UCS and A\* |
-| 4 Train models | Vectors, gradient descent, classification, trees and forests | Linear regression in NumPy, checked against scikit-learn |
-| 5 Neural networks | From one neuron to backpropagation and a small autograd | A digit reader in NumPy, with a gradient check |
+| 2 Write good code | Text and dictionaries, finding bugs, tests, classes | W1: a cleaner for messy taxi data, as a command line tool |
+| 3 Algorithms | Recursion, stacks, sorting, search from BFS to A\* | W2: a route planner that compares BFS, UCS and A\* |
+| 4 Train models | Vectors, gradient descent, classification, trees and forests | W3: linear regression in NumPy, checked against scikit-learn |
+| 5 Neural networks | From one neuron to backpropagation and a small autograd | W4: a digit reader in NumPy, with a gradient check |
 
 After that comes one of three branches:
 
 | Branch | What it covers | Laptop project |
 |---|---|---|
-| Robotics and embedded | Bayes and Kalman filters in Python, state machines, timing and CAN frames in C++ | A drone tracker with a 2-D Kalman filter |
-| Vision and edge AI | Convolution, IoU, tracking, and an int8 network in plain C++ | A digit network shrunk to int8, with a test that Python and C++ give the same answers |
-| AI developer | Tokens, attention, document search and RAG | A search service for notes, measured with recall@k |
+| Robotics and embedded | Bayes and Kalman filters in Python, state machines, timing and CAN frames in C++ | W5: a drone tracker with a 2-D Kalman filter |
+| Vision and edge AI | Convolution, IoU, tracking, and an int8 network in plain C++ | W6: a digit network shrunk to int8, with a test that Python and C++ give the same answers |
+| AI developer | Tokens, attention, document search and RAG | W7: a search service for notes, measured with recall@k |
 
 Every stage and every branch ends with a 45-minute test: a blank page, no AI.
 
@@ -78,7 +76,7 @@ python/<module>/<task>.py     solved Python tasks and projects
 cpp/<module>/<task>.cpp       solved C++ tasks and projects
 log/YYYY-MM-DD.md             a note for each day with real work
 tools/export.py               turns Code Lab progress into these files
-docs/                         screenshots of the Code Lab app
+docs/                         pictures of the Code Lab app and the route
 ```
 
 Each solution file starts with a short header: the task, the day it was solved, how many hints were used, and whether the reference solution was looked at first. Those are kept on purpose, so the history shows how the learning actually went.
