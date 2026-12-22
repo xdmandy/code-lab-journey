@@ -25,7 +25,12 @@ raw = open(content_path, encoding="utf-8").read()
 LAB = json.loads(raw[raw.index("=") + 1:].strip().rstrip(";"))
 MODS = LAB["modules"]
 FOLDER = {"cg1": "gym-1-functions", "cg2": "gym-2-loops-and-searching", "a1": "ml-1-data-with-python",
-          "b0": "embedded-0-first-programs", "b1": "embedded-1-arrays-and-bits"}
+          "b0": "embedded-0-first-programs", "b1": "embedded-1-arrays-and-bits",
+          "cg3": "gym-3-text-and-dictionaries", "cg4": "gym-4-good-code", "cg5": "gym-5-recursion-stacks-sorting",
+          "cg6": "gym-6-search", "a2": "ml-2-vectors-and-matrices", "a3": "ml-3-first-model",
+          "a4": "ml-4-classification", "a5": "ml-5-trees-and-forests", "a6": "ml-6-neural-network",
+          "r1": "robot-1-bayes-and-kalman", "b2": "embedded-2-state-machines", "v1": "vision-1-images-and-boxes",
+          "b3": "embedded-3-neural-net-on-a-chip", "l1": "language-1-language-models"}
 
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")[:48]
@@ -39,6 +44,8 @@ for d in docs:
     did = v.get("id") or d.get("id")
     if did == "meta":
         days = v.get("days", [])
+    elif did == "map":
+        continue  # settings of the Map page, not a task
     elif did and did.startswith("quiz-"):
         quiz[did[5:]] = v
     elif did:
@@ -94,8 +101,11 @@ quiz_new = [{"module": mid, "best": v.get("best"), "last": v.get("last"), "wrong
 # README progress table
 total_done = sum(r[1] for r in rows); total = sum(r[2] for r in rows)
 table = ["| Module | Solved | Quiz best |", "|---|---|---|"]
-for m, s, n, qb in rows:
+shown = [r for r in rows if r[1] or r[3] is not None or r[0]["id"] in LAB["route"]["stages"][0]["modules"]]
+for m, s, n, qb in shown:
     table.append(f'| {m["code"]}: {m["title"]} | {s}/{n} | {"–" if qb is None else str(qb) + "%"} |')
+if len(rows) > len(shown):
+    table.append(f"| *{len(rows) - len(shown)} more modules on the route* | | |")
 table.append(f"\n**{total_done} of {total} tasks solved** · {len(days)} active days · last update {datetime.date.today().isoformat()}")
 active = bool(changed or predict_new or quiz_new)
 readme_path = os.path.join(ROOT, "README.md")
