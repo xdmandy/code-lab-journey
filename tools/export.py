@@ -11,7 +11,9 @@ Writes:
   leetcode/<set>/<number>_<title>.py or .cpp for every solved LeetCode problem
   the progress table and the LeetCode tables inside README.md
   tools/last_export.json  (what changed, for the daily note)
-Prints a JSON summary: {"changed": [...], "quiz": [...], "active": bool}
+Prints a JSON summary: {"changed": [...], "again": [...], "quiz": [...], "active": bool}
+"changed" are new solutions. "again" are tasks solved once more on a later day, from an empty
+editor: the file keeps the first solution, only its header gets the new date.
 """
 import json, os, re, sys, datetime
 
@@ -55,8 +57,15 @@ for d in docs:
     elif did:
         tasks[did] = v
 
-changed, rows = [], []
-leet = []          # every LeetCode problem: (info, solved?, path of the file)
+state_path = os.path.join(ROOT, "tools", "last_export.json")
+prev = json.load(open(state_path)) if os.path.exists(state_path) else {"done": [], "quiz": {}}
+
+def by_hand(r, log):
+    """How often a task was solved without looking at the solution."""
+    return (0 if r.get("solFirst") else 1) + sum(1 for x in log if not x.get("sol"))
+
+changed, rows, again, rounds, writes = [], [], [], {}, []
+leet = []          # every LeetCode problem: (info, solved?, path of the file, times solved)
 for m in MODS:
     folder = FOLDER.get(m["id"], m["id"])
     items = m["tasks"] + [m["project"]]
@@ -65,12 +74,14 @@ for m in MODS:
         r = tasks.get(t["id"], {})
         lc = t.get("lc")
         if lc:
-            leet.append([lc, r.get("s") == "done", None])
+            leet.append([lc, r.get("s") == "done", None, 0])
         if r.get("s") != "done":
             continue
         solved += 1
-        if t.get("kind") == "predict" or not r.get("code"):
+        code = r.get("good") or r.get("code")     # "good" is the last version that passed, "code" may be a later draft
+        if t.get("kind") == "predict" or not code:
             continue
+        log = tasks.get(t["id"] + "-again", {}).get("log") or []
         ext = "py" if t["lang"] == "py" else "cpp"
         lang_dir = "python" if ext == "py" else "cpp"
         name = f'{t["id"]}_{slug(t["title"])}.{ext}'
@@ -78,7 +89,7 @@ for m in MODS:
         if m.get("strand") == "lc":
             path = os.path.join(ROOT, "leetcode", folder, f'{lc["n"]:04d}_{slug(lc["title"])}.{ext}')
         if lc:
-            leet[-1][2] = os.path.relpath(path, ROOT)
+            leet[-1][2:] = [os.path.relpath(path, ROOT), by_hand(r, log)]
         c = "#" if ext == "py" else "//"
         meta = [f'{c} {t["title"]}  ({m["code"]}: {m["title"]})',
                 f'{c} Task {t["id"]} · {("boss" if m.get("strand") == "lc" else "project") if t.get("kind") == "project" else t.get("kind", "write")} · solved {r.get("doneDay", "?")}'
@@ -86,11 +97,20 @@ for m in MODS:
                 + (" · looked at the solution first" if r.get("solFirst") else "")]
         if lc:
             meta.insert(1, f'{c} LeetCode {lc["n"]} ({lc["level"]}): https://leetcode.com/problems/{lc["slug"]}/')
-        body = "\n".join(meta) + "\n\n" + r["code"].rstrip() + "\n"
+        if log:
+            how = lambda x: " (looked at the solution)" if x.get("sol") else f' ({x["hints"]} hint{"s" if x["hints"] > 1 else ""})' if x.get("hints") else ""
+            meta.append(f"{c} Solved again from an empty editor: " + ", ".join(x["day"] + how(x) for x in log))
+            rounds[t["id"]] = len(log)
+            for x in log[prev.get("again", {}).get(t["id"], 0):]:
+                again.append({"id": t["id"], "title": t["title"], "module": m["code"], "lang": t["lang"], "day": x["day"],
+                              "what": "solved again from an empty editor", "first_solved": r.get("doneDay"), "hints": x.get("hints", 0),
+                              "looked_at_solution": bool(x.get("sol")), "leetcode": f'{lc["n"]} ({lc["level"]})' if lc else None,
+                              "file": os.path.relpath(path, ROOT)})
+        body = "\n".join(meta) + "\n\n" + code.rstrip() + "\n"
         old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
         if old != body:
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            open(path, "w", encoding="utf-8").write(body)
+            writes.append((path, body))
+        if old is None or old.split("\n\n", 1)[-1] != body.split("\n\n", 1)[-1]:     # a new date in the header is not a new solution
             changed.append({"id": t["id"], "title": t["title"], "module": m["code"], "lang": t["lang"],
                             "kind": t.get("kind"), "day": r.get("doneDay"), "hints": r.get("hintsAtDone", r.get("hints", 0)),
                             "attempts": r.get("att", 0), "solution_first": bool(r.get("solFirst")),
@@ -101,9 +121,7 @@ for m in MODS:
 
 # predict tasks solved (no code file) still count as work for the note
 predict_new = []
-state_path = os.path.join(ROOT, "tools", "last_export.json")
-prev = json.load(open(state_path)) if os.path.exists(state_path) else {"done": [], "quiz": {}}
-done_now = sorted(i for i, r in tasks.items() if r.get("s") == "done")
+done_now = sorted(i for i, r in tasks.items() if r.get("s") == "done" and not i.endswith("-again"))
 for i in done_now:
     if i not in prev["done"] and not any(c["id"] == i for c in changed):
         for m in MODS:
@@ -124,19 +142,24 @@ if len(rows) > len(shown):
 table.append(f"\n**{total_done} of {total} tasks solved** · {len(days)} active days · last update {datetime.date.today().isoformat()}")
 
 # LeetCode: solved per level, then every solved problem with its file
-count = lambda level, done: sum(1 for lc, ok, _ in leet if lc["level"] == level and (ok or not done))
+count = lambda level, done: sum(1 for lc, ok, *_ in leet if lc["level"] == level and (ok or not done))
 leet_table = ["| Level | Solved |", "|---|---|"] + [f"| {l} | {count(l, True)}/{count(l, False)} |" for l in ("Easy", "Medium", "Hard")]
 solved_leet = sorted((x for x in leet if x[1]), key=lambda x: x[0]["n"])
 if solved_leet:
-    leet_table += ["", "| No. | Problem | Level | Solution |", "|---|---|---|---|"]
-    leet_table += [f'| {lc["n"]} | [{lc["title"]}](https://leetcode.com/problems/{lc["slug"]}/) | {lc["level"]} | {f"[code]({path})" if path else "–"} |' for lc, _, path in solved_leet]
-active = bool(changed or predict_new or quiz_new)
+    leet_table += ["", "| No. | Problem | Level | Solved on my own | Solution |", "|---|---|---|---|---|"]
+    leet_table += [f'| {lc["n"]} | [{lc["title"]}](https://leetcode.com/problems/{lc["slug"]}/) | {lc["level"]} | {times}× | {f"[code]({path})" if path else "–"} |' for lc, _, path, times in solved_leet]
+active = bool(changed or again or predict_new or quiz_new)
+# On a day without new work nothing is written, so the repo stays clean for the next "git pull --rebase".
+if active or "--readme" in args:
+    for path, body in writes:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, "w", encoding="utf-8").write(body)
 readme_path = os.path.join(ROOT, "README.md")
 if active or "--readme" in args:
     readme = open(readme_path, encoding="utf-8").read()
     readme = re.sub(r"(<!-- progress:start -->\n).*?(\n<!-- progress:end -->)", lambda mm: mm.group(1) + "\n".join(table) + mm.group(2), readme, flags=re.S)
     readme = re.sub(r"(<!-- leetcode:start -->\n).*?(<!-- leetcode:end -->)", lambda mm: mm.group(1) + "\n".join(leet_table) + "\n" + mm.group(2), readme, flags=re.S)
     open(readme_path, "w", encoding="utf-8").write(readme)
-json.dump({"done": done_now, "quiz": {mid: v.get("at") for mid, v in quiz.items()}}, open(state_path, "w"), indent=1)
-print(json.dumps({"active": active, "changed": changed, "predict": predict_new, "quiz": quiz_new,
+    json.dump({"done": done_now, "again": rounds, "quiz": {mid: v.get("at") for mid, v in quiz.items()}}, open(state_path, "w"), indent=1)
+print(json.dumps({"active": active, "changed": changed, "again": again, "predict": predict_new, "quiz": quiz_new,
                   "totals": {"solved": total_done, "of": total, "active_days": len(days)}}, indent=1))

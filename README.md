@@ -29,7 +29,7 @@ This repo is the logbook. Every solution here was written and passed the tests i
 
 ## LeetCode in between
 
-Real [LeetCode](https://leetcode.com) problems, from easy to hard, go in between the modules. There are 71 in eight sets, and 8 tasks of the course are LeetCode problems as well. Each one uses what the module before it taught. A solved problem lands in `leetcode/`, one file each, with the number of hints that I needed. The problem texts belong to LeetCode, so here are only links.
+Real [LeetCode](https://leetcode.com) problems, from easy to hard, go in between the modules. There are 71 in eight sets, and 8 tasks of the course are LeetCode problems as well. Each one uses what the module before it taught. A solved problem lands in `leetcode/`, one file each, with the number of hints that I needed. After 3 days and after 14 days it comes back with an empty editor, and I solve it again. The table counts how often I solved each one without the solution, and 3× is the goal. The problem texts belong to LeetCode, so here are only links.
 
 <!-- leetcode:start -->
 | Level | Solved |
@@ -94,7 +94,7 @@ tools/export.py               turns Code Lab progress into these files
 docs/                         pictures of the Code Lab app and the route
 ```
 
-Each solution file starts with a short header: the task, the day it was solved, how many hints were used, and whether the reference solution was looked at first. Those are kept on purpose, so the history shows how the learning actually went.
+Each solution file starts with a short header: the task, the day it was solved, how many hints were used, whether the reference solution was looked at first, and the days it was solved again. Those are kept on purpose, so the history shows how the learning actually went.
 
 ## A note from Claude
 
