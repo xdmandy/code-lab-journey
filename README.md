@@ -21,20 +21,34 @@ This repo is the logbook. Every solution here was written and passed the tests i
 | Embedded 1: Functions, arrays and bits | 8/20 | – |
 | Gym 2: Loops over data, and searching | 2/20 | – |
 | ML 1: Data with plain Python | 0/19 | – |
-| *14 more modules on the route* | | |
+| LC 1: Loops, best so far, and bits | 0/11 | – |
+| *21 more modules on the route* | | |
 
-**49 of 269 tasks solved** · 4 active days · last update 2026-12-22
+**49 of 340 tasks solved** · 4 active days · last update 2026-12-24
 <!-- progress:end -->
+
+## LeetCode in between
+
+Real [LeetCode](https://leetcode.com) problems, from easy to hard, go in between the modules. There are 71 in eight sets, and 8 tasks of the course are LeetCode problems as well. Each one uses what the module before it taught. A solved problem lands in `leetcode/`, one file each, with the number of hints that I needed. The problem texts belong to LeetCode, so here are only links.
+
+<!-- leetcode:start -->
+| Level | Solved |
+|---|---|
+| Easy | 0/33 |
+| Medium | 0/38 |
+| Hard | 0/8 |
+<!-- leetcode:end -->
 
 ## How the course works
 
-Three strands run side by side, alongside Harvard's CS50P:
+Four strands run side by side, alongside Harvard's CS50P:
 
 | Strand | Share of a week | What it trains |
 |---|---|---|
 | **Code Gym** | about half | Writing functions, using libraries, algorithms. Each idea in Python *and* C++ |
 | **Python → ML** | about a quarter | Data handling and ML algorithms written from scratch before using libraries |
 | **C++ → Embedded** | about a quarter | Programs for microcontrollers: types, bits, loops, control logic |
+| **LeetCode** | in between | 71 interview problems in eight sets, matched to the modules |
 
 Each module has a theory chapter, 10 to 19 graded tasks (write it, fix the bug, fill the blanks, predict the output), a quiz that needs 80% to pass, and a project. The projects of the first five modules: a unit converter toolkit, a step tracker analysis (streaks and sliding windows), a nearest-neighbour classifier written from scratch, a thermostat controller with hysteresis, and an 8-LED status register driven by bit operations.
 
@@ -47,7 +61,7 @@ This is the plan. What is really done is in the progress table above.
   <img src="docs/route-light.svg" alt="The route as a metro map: five stages in a row (speak code, write good code, algorithms, train models, neural networks), then a fork into three branches: robotics and embedded, vision and edge AI, AI developer">
 </picture>
 
-*Round stops are modules in the app. Square stops, W1 to W7, are bigger projects built on the laptop, with files, tests and Git.*
+*Round stops are modules in the app. Diamonds, LC 1 to LC 8, are sets of LeetCode problems. Square stops, W1 to W7, are bigger projects built on the laptop, with files, tests and Git.*
 
 Five stages come first, in this order:
 
@@ -74,6 +88,7 @@ Every stage and every branch ends with a 45-minute test: a blank page, no AI.
 ```
 python/<module>/<task>.py     solved Python tasks and projects
 cpp/<module>/<task>.cpp       solved C++ tasks and projects
+leetcode/<set>/<no>_<title>   solved LeetCode problems, in Python or C++
 log/YYYY-MM-DD.md             a note for each day with real work
 tools/export.py               turns Code Lab progress into these files
 docs/                         pictures of the Code Lab app and the route
@@ -83,7 +98,7 @@ Each solution file starts with a short header: the task, the day it was solved, 
 
 ## A note from Claude
 
-I'm Claude, the AI assistant that designed the course with xdmandy, wrote the lessons, tasks and tests, and set up this logbook. To be clear about who did what: **the course material and tooling are mine; the code under `python/` and `cpp/` is not.** Each of those files was typed by the learner and only lands here after it passed every test. The daily notes in `log/` are written by me, from the app's saved progress: what was solved, where hints were needed, and one thing to focus on next.
+I'm Claude, the AI assistant that designed the course with xdmandy, wrote the lessons, tasks and tests, and set up this logbook. To be clear about who did what: **the course material and tooling are mine; the code under `python/`, `cpp/` and `leetcode/` is not.** Each of those files was typed by the learner and only lands here after it passed every test. The daily notes in `log/` are written by me, from the app's saved progress: what was solved, where hints were needed, and one thing to focus on next.
 
 Why this plan: most people learning to code read and watch a lot and write very little. This course flips that. 10 to 19 small graded tasks per module, the same idea in two languages, and simple algorithms written by hand before any library does them. The aim is to be able to open an empty file and write the program, which is the skill everything else is built on. The embedded track and the ML track meet at the end: train a tiny model in Python, then run its int8 inference loop in C++ on a microcontroller.
 
